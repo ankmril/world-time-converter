@@ -1,0 +1,46 @@
+# World Time Converter
+
+A one-page world time converter: type a time and place ("4am ist", "noon tokyo tomorrow", "9pm london to pst") and a line chart shows that moment in each city on the list. Plain HTML, CSS and native ES modules: no build step, no dependencies, no package.json. Keep it that way.
+
+## Running it
+
+The scripts are ES modules, and Chrome and Firefox won't load module scripts from a `file://` page, so serve the folder over HTTP instead of opening `index.html` directly:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open http://localhost:8000. Any static host works the same way.
+
+## File layout
+
+```
+index.html       markup only; links styles.css and loads src/app.js as a module
+styles.css       all styles, light and dark; the design brief is the comment at the top
+src/
+  data.js        reference tables, no logic: the place list (DATA), DEFAULTS, zone abbreviations (ABBR),
+                 zone id aliases (CANON), Intl city names to skip (SKIP), month and weekday names
+  timezone.js    time zone maths on a place: offset, wall-clock time, daylight saving, the instant for a
+                 wall-clock time, abbreviation; plus the clock and date strings (timeParts, timeStr, dateStr, durStr)
+  parser.js      builds the name index from DATA and Intl's zone ids, and reads typed text: parse, setMer,
+                 resolvePlace; also exports BYNAME (places by name) and LOCAL (the viewer's own zone)
+  chart.js       the SVG line chart: createChart draws it, redraws on resize, and turns drags and arrow keys
+                 into a new time; also exports esc, the HTML escaper
+  app.js         entry point: holds the state, writes the readout, wires up the controls, saves to localStorage
+```
+
+Imports run one way, with no cycles: `data.js` ← `timezone.js` ← `parser.js` ← `chart.js` ← `app.js` (app.js also imports the first three directly). Each module lists its exports in an `export {…}` line at the bottom.
+
+## How the pieces fit
+
+- `app.js` owns all mutable state: the parsed query (`state`), the parse error (`err`), the city list (`cities`) and the clock format (`fmt`, `'12'` or `'24'`). No module imports from `app.js`.
+- `chart.js` reads that state through the `view()` callback passed to `createChart`, and reports drags and key presses by calling `setInstant(t)`. Its drag state stays inside the chart; `chart.dragging()` tells the app whether a drag is under way.
+- Other modules get `fmt` as an argument (`timeParts`, `timeStr`) or through `view()`; none keeps its own copy.
+- A place is `{name,tz,lat,lon}` for an IANA zone or `{name,fixed,lat,lon}` for a fixed offset in minutes; `LOCAL` also has `local:true`. Places are matched with `keyOf()`, not by identity.
+- localStorage keys: `wt.cities` (the city list), `wt.fmt` (the clock format) and `wt.q` (the last query, restored if under six hours old).
+
+## Conventions
+
+- The code is written in a compact style (short names, one-line functions, few spaces). Match it.
+- To add a place or alias, edit `DATA` in `src/data.js`; the format is in the comment above it.
+- There are no tests or linter. Check changes in a browser, served over HTTP, with the console open.

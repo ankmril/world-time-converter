@@ -1,0 +1,56 @@
+/* VOICE everyday utility, quieter still: one input, one graph, nothing else
+   IDEA a plain printed line chart, the kind in a textbook, with cities along one axis and the clock on the other
+   PICTURE one smooth line through every city's local time; midnight drawn as a firmer rule so the date change shows
+   COLOUR white and ink, one blue for the line, sun orange for the place you typed
+   TYPE Barlow throughout; the times are the loudest text on the page
+   LAYOUT laptop: cities across the bottom, time up the side; phone and narrow panes: cities down the side, time across the top */
+:root{--bg:#fff;--ink:#14213a;--mute:#5d6a7e;--rule:#e9ecf1;--mid:#b9c2cf;--line:#cdd4de;--ser:#3567c4;--acc:#ec5524;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d1526;--ink:#edf1f7;--mute:#9aa7bb;--rule:#1b273a;--mid:#3e4e6a;--line:#33435d;--ser:#86aef0;--acc:#ff7a4d;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d1526;--ink:#edf1f7;--mute:#9aa7bb;--rule:#1b273a;--mid:#3e4e6a;--line:#33435d;--ser:#86aef0;--acc:#ff7a4d;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button:focus-visible,#fig:focus-visible{outline:2px solid var(--ink);outline-offset:3px;border-radius:4px}
+.wrap{max-width:920px;margin:0 auto;padding:clamp(16px,4vw,40px) max(16px,4vw) 32px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{margin:0;font-size:20px;line-height:1.2;font-weight:600;letter-spacing:-.01em}
+.fmt{display:flex}
+.fmt button,.mer button{min-width:44px;height:44px;padding:0 6px;border:0;background:none;color:var(--mute);font-size:15px;font-weight:500;cursor:pointer}
+.fmt button[aria-pressed=true],.mer button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:6px}
+.field{position:relative;margin-top:clamp(10px,3vw,26px)}
+#q{display:block;width:100%;height:64px;padding:0 48px 0 0;border:0;border-bottom:1.5px solid var(--line);border-radius:0;background:transparent;font-size:clamp(28px,5.4vw,42px);font-weight:500;letter-spacing:-.02em;outline:none}
+#q:focus{border-bottom-color:var(--ink)}
+#q::placeholder{color:var(--mute);opacity:.55}
+#clr{position:absolute;right:-6px;top:10px;width:44px;height:44px;border:0;background:none;color:var(--mute);font-size:28px;line-height:1;cursor:pointer}
+.read{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;min-height:44px;margin-top:6px}
+#read{margin:0 6px 0 0;font-size:15px;color:var(--mute)}
+.note{margin:0;font-size:14px;color:var(--mute)}
+#fig{position:relative;margin-top:20px;outline:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+#plot{display:block;width:100%;transition:opacity .2s}
+.stale #plot{opacity:.35}
+#plot text{fill:var(--ink)}
+#plot .tk{font-size:13px;fill:var(--mute)}
+#plot .tk.m{fill:var(--ink);font-weight:600}
+#plot .tm{font-size:17px;font-weight:600}
+#plot .cn{font-size:14px;font-weight:500}
+#plot .src .cn{font-weight:600}
+#plot .zn{font-size:13px;fill:var(--mute)}
+.g{stroke:var(--rule);stroke-width:1}
+.g.m{stroke:var(--mid)}
+.ln{fill:none;stroke:var(--ser);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.dot{fill:var(--ser);stroke:var(--bg);stroke-width:2.5;paint-order:stroke}
+.dot.s{fill:var(--acc)}
+.foot{display:flex;justify-content:flex-end}
+.link{height:44px;padding:0 2px;border:0;background:none;color:var(--mute);font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.editp{padding-top:4px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{height:40px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:none;font-size:15px;cursor:pointer}
+.chip span{margin-left:4px;color:var(--mute)}
+#add{display:flex;gap:8px;margin-top:12px}
+#addq{flex:1 1 auto;height:44px;padding:0;border:0;border-bottom:1.5px solid var(--line);border-radius:0;background:transparent;font-size:16px;outline:none}
+#addq:focus{border-bottom-color:var(--ink)}
+.btn{flex:none;height:44px;padding:0 18px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);font-size:15px;font-weight:500;cursor:pointer}
+.row2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0 12px;min-height:44px}
+@media (prefers-reduced-motion:reduce){#plot{transition:none}}
