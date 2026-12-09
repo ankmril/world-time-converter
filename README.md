@@ -27,15 +27,15 @@ With the input empty, the chart shows the time right now and keeps it current. I
 
 ## Using the chart
 
-- **Shift the time:** drag the chart, or focus it and use the arrow keys (15 minutes per press, or an hour with Shift or Page Up/Down). The input updates to match.
+- **Shift the time:** drag the chart up or down, or focus it and use the arrow keys (15 minutes per press, or an hour with Shift or Page Up/Down). The input updates to match.
 - **Night hours:** 10pm to 7am local time is hatched, so you can see at a glance who's asleep.
 - **Midnight:** the firmer rule marks where the date changes.
-- **Layout:** the **Cities: Across / Down** switch in the status bar puts the cities along the bottom or down the side. Phones start with Down and everything else with Across. The chart never switches on its own; if Across doesn't fit, it scrolls sideways.
+- **Layout:** cities run along the bottom and the time up the side, at every screen size. If the cities don't fit, as on a phone, swipe or scroll the chart sideways; the faded edge shows there's more.
 - **Highlights:** the place you typed is ringed and labelled. Your own zone appears as **You**, or is marked "you" if it's already on the list.
 
 The title bar switches between a 12-hour and 24-hour clock, and between light and dark (it follows your system until you choose). **Edit cities** in the status bar adds or removes cities, countries or zones, up to 12.
 
-Your city list, clock format, layout and theme are saved in the browser's local storage, along with your last query for six hours. Nothing is sent anywhere. The only outside request is for the fonts, which load from Google Fonts.
+Your city list, clock format and theme are saved in the browser's local storage, along with your last query for six hours. Nothing is sent anywhere. The only outside request is for the fonts, which load from Google Fonts.
 
 ## Running it locally
 
