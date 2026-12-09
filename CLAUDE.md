@@ -15,9 +15,12 @@ Then open http://localhost:8000. Any static host works the same way.
 ## File layout
 
 ```
-index.html       markup only; links styles.css and loads src/app.js as a module
-styles.css       all styles, light and dark; the design brief is the comment at the top
-src/
+index.html       markup only; links css/styles.css and loads js/app.js as a module
+README.md        the GitHub front page; its screenshots live in docs/
+css/
+  styles.css     all styles; the design brief is the comment at the top, and each colour is one
+                 light-dark(day, night) pair in :root
+js/
   data.js        reference tables, no logic: the place list (DATA), DEFAULTS, zone abbreviations (ABBR),
                  zone id aliases (CANON), Intl city names to skip (SKIP), month and weekday names
   timezone.js    time zone maths on a place: offset, wall-clock time, daylight saving, the instant for a
@@ -42,5 +45,5 @@ Imports run one way, with no cycles: `data.js` ← `timezone.js` ← `parser.js`
 ## Conventions
 
 - The code is written in a compact style (short names, one-line functions, few spaces). Match it.
-- To add a place or alias, edit `DATA` in `src/data.js`; the format is in the comment above it.
+- To add a place or alias, edit `DATA` in `js/data.js`; the format is in the comment above it.
 - There are no tests or linter. Check changes in a browser, served over HTTP, with the console open.

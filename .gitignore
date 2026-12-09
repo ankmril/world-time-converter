@@ -1,2 +1,7 @@
 .DS_Store
 Thumbs.db
+
+# local Claude Code files
+.claude/launch.json
+.claude/worktrees/
+.claude/settings.local.json
