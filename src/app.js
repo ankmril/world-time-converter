@@ -68,7 +68,8 @@ function render(){
     const notes=[dstNote(st),st.ignored.length?'Ignored: '+st.ignored.join(', ')+'.':''].filter(Boolean);
     noteEl.textContent=notes.join(' ');noteEl.hidden=!notes.length;
   }
-  $('clr').hidden=!q.value;
+  $('clr').hidden=!q.value;$('ex').hidden=!!q.value;
+  $('nl').textContent=fmt==='24'?'22:00–07:00':'10pm–7am';
   $('f12').setAttribute('aria-pressed',String(fmt==='12'));
   $('f24').setAttribute('aria-pressed',String(fmt==='24'));
   if(!$('editp').hidden)renderEdit();
@@ -100,6 +101,8 @@ function setInstant(t){
 const EX=['4am ist','16:00 pst','15 mins to 7 est','noon tokyo tomorrow','9pm london to pst','in 3 hours'];
 let exI=0;
 q.placeholder='Try '+EX[0];
+$('ex').innerHTML='<span>Try</span>'+[0,3,4,5].map(i=>EX[i]).map(x=>'<button type="button">'+esc(x)+'</button>').join('');
+$('ex').addEventListener('click',e=>{const b=e.target.closest('button');if(b){q.value=b.textContent;update(q.value,true)}});
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(()=>{if(!q.value){exI=(exI+1)%EX.length;q.placeholder='Try '+EX[exI]}},2600);
 q.addEventListener('input',()=>update(q.value,true));
 q.addEventListener('keydown',e=>{if(e.key==='Enter')q.blur();if(e.key==='Escape'){q.value='';update('',true)}});
