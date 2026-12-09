@@ -26,7 +26,7 @@ src/
                  resolvePlace; also exports BYNAME (places by name) and LOCAL (the viewer's own zone)
   chart.js       the SVG line chart: createChart draws it, redraws on resize, and turns drags and arrow keys
                  into a new time; also exports esc, the HTML escaper
-  app.js         entry point: holds the state, writes the readout, wires up the controls, saves to localStorage
+  app.js         entry point: holds the state, writes the readout, wires up the controls (including the theme toggle), saves to localStorage
 ```
 
 Imports run one way, with no cycles: `data.js` ← `timezone.js` ← `parser.js` ← `chart.js` ← `app.js` (app.js also imports the first three directly). Each module lists its exports in an `export {…}` line at the bottom.
@@ -37,7 +37,7 @@ Imports run one way, with no cycles: `data.js` ← `timezone.js` ← `parser.js`
 - `chart.js` reads that state through the `view()` callback passed to `createChart`, and reports drags and key presses by calling `setInstant(t)`. Its drag state stays inside the chart; `chart.dragging()` tells the app whether a drag is under way.
 - Other modules get `fmt` as an argument (`timeParts`, `timeStr`) or through `view()`; none keeps its own copy.
 - A place is `{name,tz,lat,lon}` for an IANA zone or `{name,fixed,lat,lon}` for a fixed offset in minutes; `LOCAL` also has `local:true`. Places are matched with `keyOf()`, not by identity.
-- localStorage keys: `wt.cities` (the city list), `wt.fmt` (the clock format) and `wt.q` (the last query, restored if under six hours old).
+- localStorage keys: `wt.cities` (the city list), `wt.fmt` (the clock format), `wt.theme` (`dark` or `light`; unset follows the system) and `wt.q` (the last query, restored if under six hours old).
 
 ## Conventions
 

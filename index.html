@@ -7,13 +7,17 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap">
+<script>try{var t=JSON.parse(localStorage.getItem("wt.theme"));if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <main class="wrap">
   <header>
     <h1>World time</h1>
-    <div class="fmt" role="group" aria-label="Clock format"><button type="button" id="f12" aria-pressed="true">12h</button><button type="button" id="f24" aria-pressed="false">24h</button></div>
+    <div class="tools">
+      <div class="fmt" role="group" aria-label="Clock format"><button type="button" id="f12" aria-pressed="true">12h</button><button type="button" id="f24" aria-pressed="false">24h</button></div>
+      <button type="button" id="theme" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="ti" d=""/></svg></button>
+    </div>
   </header>
   <div class="field">
     <input id="q" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Try 4am ist" aria-label="Time to convert" aria-describedby="read">
