@@ -49,9 +49,12 @@ function loadCities(){
 let cities=loadCities();
 const saveCities=()=>store.set('wt.cities',cities.map(c=>c.fixed!=null?{n:c.name,f:c.fixed}:{n:c.name,tz:c.tz,la:c.lat,lo:c.lon}));
 let fmt=store.get('wt.fmt','12')==='24'?'24':'12';
+/* chart layout, 'across' or 'down': the user's choice, else picked from the device's screen (not the window) so it never flips */
+let layout=store.get('wt.layout',null);
+if(layout!=='across'&&layout!=='down')layout=Math.min(screen.width,screen.height)<600?'down':'across';
 let state=parse('',Date.now()),err=null;
 const q=$('q'),fig=$('fig'),svg=$('plot');
-const chart=createChart(fig,svg,{view:()=>({state,cities,fmt}),setInstant});
+const chart=createChart(fig,svg,{view:()=>({state,cities,fmt,layout}),setInstant});
 
 /* ---------- page ---------- */
 function render(){
@@ -72,6 +75,8 @@ function render(){
   $('nl').textContent=fmt==='24'?'22:00–07:00':'10pm–7am';
   $('f12').setAttribute('aria-pressed',String(fmt==='12'));
   $('f24').setAttribute('aria-pressed',String(fmt==='24'));
+  $('la').setAttribute('aria-pressed',String(layout==='across'));
+  $('ld').setAttribute('aria-pressed',String(layout==='down'));
   if(!$('editp').hidden)renderEdit();
   chart.draw();
 }
@@ -113,6 +118,9 @@ $('mer').addEventListener('click',e=>{const b=e.target.closest('button');if(b){q
 const setFmt=f=>{fmt=f;store.set('wt.fmt',f);render()};
 $('f12').addEventListener('click',()=>setFmt('12'));
 $('f24').addEventListener('click',()=>setFmt('24'));
+const setLayout=l=>{layout=l;store.set('wt.layout',l);render()};
+$('la').addEventListener('click',()=>setLayout('across'));
+$('ld').addEventListener('click',()=>setLayout('down'));
 const dark=matchMedia('(prefers-color-scheme:dark)'),SUN='M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',MOON='M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z';
 let theme=store.get('wt.theme',null);if(theme!=='dark'&&theme!=='light')theme=null;
 function applyTheme(){

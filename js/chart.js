@@ -1,7 +1,7 @@
 /* The graph: a line chart with the cities along one axis and the clock along the other, one smooth line through
    every city's local time, on a graticule with night hours (10pm–7am) hatched and midnight drawn as a firmer rule.
-   Laptop widths put the cities across the bottom; narrow ones put them down the side. Also exports esc, the HTML
-   escaper the markup is built with. */
+   The app picks the layout: cities across the bottom, or down the side. Also exports esc, the HTML escaper the
+   markup is built with. */
 import {MON,WD,WDL} from './data.js';
 import {pad,wall,abbrFor,fmtOff,keyOf,timeParts,timeStr} from './timezone.js';
 import {LOCAL} from './parser.js';
@@ -9,6 +9,7 @@ import {LOCAL} from './parser.js';
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const r1=n=>Math.round(n*10)/10;
+const COL=84;  // narrowest city column in the across layout; below it the chart scrolls sideways instead
 
 /* ---------- the graph ---------- */
 /* the two faces: MONO (IBM Plex Mono) for names, zones and ticks, PIX (VT323) for the times; tw measures text in one */
@@ -60,16 +61,17 @@ function tickText(v,day,fmt){
   return(h%12||12)+(mi?':'+pad(mi):'')+(h<12?' am':' pm');
 }
 /* Draws into svg at the width of fig, its container, and redraws when fig resizes and once the fonts load.
-   view() returns the app's current {state,cities,fmt}; dragging along the time axis, or pressing the arrow or
+   view() returns the app's current {state,cities,fmt,layout}, layout being 'across' or 'down'; it alone sets the
+   orientation, so the chart never flips by itself. Dragging along the time axis, or pressing the arrow or
    Page Up/Down keys on fig, calls setInstant(t) with the new instant. Returns draw, to redraw after the state
    changes, and dragging(), true while a drag is under way. */
 function createChart(fig,svg,{view,setInstant}){
   let lay=null,frozen=null,drag=null;
   function draw(){
     const W=Math.round(fig.clientWidth);if(!W)return;
-    const {state:st,cities,fmt}=view(),sw=wall(st.source||LOCAL,st.instant);
+    const {state:st,cities,fmt,layout}=view(),sw=wall(st.source||LOCAL,st.instant);
     const day=frozen?frozen.day:sw.day,pts=points(st,day,cities),n=pts.length;
-    const vert=frozen?frozen.vert:(W-70)/n<100;
+    const vert=frozen?frozen.vert:layout==='down';
     let lo,hi,step;
     if(frozen)({lo,hi,step}=frozen);
     else{
@@ -86,7 +88,7 @@ function createChart(fig,svg,{view,setInstant}){
     const mark=(x,y,s)=>s?'<rect class="ring" x="'+r1(x-10)+'" y="'+r1(y-10)+'" width="20" height="20"/><rect class="dot s" x="'+r1(x-6)+'" y="'+r1(y-6)+'" width="12" height="12"/>'
       :'<rect class="dot" x="'+r1(x-4.5)+'" y="'+r1(y-4.5)+'" width="9" height="9"/>';
     const marks=xy=>pts.map((p,i)=>[p,i]).sort((a,b)=>(a[0].role==='src')-(b[0].role==='src')).map(([p,i])=>mark(...xy(p,i),p.role==='src')).join('');
-    let H,o='',clip,plotLen;
+    let H,o='',clip,plotLen,CW=W;
     if(vert){
       const rowH=60,top=38,labW=Math.round(clamp(W*.38,120,180)),L=labW+16,R=14,pw=W-L-R;
       H=top+n*rowH+4;plotLen=pw;
@@ -111,9 +113,9 @@ function createChart(fig,svg,{view,setInstant}){
       clip=[L-11,y0,pw+22,y1-y0];
       o+='<g clip-path="url(#cp)"><path class="ln" d="'+curve(pts.map((p,i)=>[Y(i),X(p.v)]),true)+'"/>'+marks((p,i)=>[X(p.v),Y(i)])+'</g>';
     }else{
-      const T=14,B=92,L=64,R=12;
-      H=Math.round(clamp(W*.44,320,440));
-      const ph=H-T-B,pw=W-L-R,slot=pw/n;plotLen=ph;
+      const T=14,B=92,L=64,R=12,slot=Math.max((W-L-R)/n,COL),pw=slot*n;
+      H=Math.round(clamp(W*.44,320,440));CW=Math.ceil(L+pw+R);
+      const ph=H-T-B;plotLen=ph;
       const X=i=>L+slot*(i+.5),Y=v=>T+ph*(1-(v-lo)/(hi-lo)),every=ph/(ticks.length-1)<30?2:1;
       nights.forEach(([a,b])=>o+='<rect class="nt" x="'+L+'" y="'+r1(Y(b))+'" width="'+pw+'" height="'+r1(Y(a)-Y(b))+'"/>');
       for(let v=lo+minor;v<hi;v+=minor)if(v%step)o+='<line class="g n" x1="'+L+'" x2="'+(L+pw)+'" y1="'+r1(Y(v))+'" y2="'+r1(Y(v))+'"/>';
@@ -137,14 +139,19 @@ function createChart(fig,svg,{view,setInstant}){
     o='<defs><pattern id="nh" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hl" x1="1" y1="0" x2="1" y2="5"/></pattern>'
       +'<clipPath id="cp"><rect x="'+r1(clip[0])+'" y="'+r1(clip[1])+'" width="'+r1(clip[2])+'" height="'+r1(clip[3])+'"/></clipPath></defs>'+o;
     o='<title>'+(vert?'Drag sideways':'Drag up or down')+' to change the time</title>'+o;
-    svg.setAttribute('viewBox','0 0 '+W+' '+H);
+    svg.setAttribute('viewBox','0 0 '+CW+' '+H);
     svg.setAttribute('height',H);
+    svg.style.width=CW>W?CW+'px':'';
+    edges();
     svg.innerHTML=o;
     svg.style.cursor=vert?'ew-resize':'ns-resize';
     fig.style.touchAction=vert?'pan-y':'pan-x';
     svg.setAttribute('aria-label','Times by city: '+pts.map(p=>p.name+' '+timeStr(p.w.h,p.w.mi,fmt)+' '+WDL[p.w.wd]+' '+p.w.d+' '+MON[p.w.mo]).join('; '));
     lay={vert,lo,hi,step,day,perPx:(hi-lo)/plotLen};
   }
+  /* fade whichever side of a sideways-scrolling chart has more to see */
+  function edges(){const r=fig.scrollWidth-fig.clientWidth,x=fig.scrollLeft;fig.classList.toggle('sl',x>2);fig.classList.toggle('sr',r-x>2)}
+  fig.addEventListener('scroll',edges,{passive:true});
   const ro=new ResizeObserver(()=>draw());
   ro.observe(fig);
   /* names are cut to fit using the web fonts' widths, so redraw once they arrive */
