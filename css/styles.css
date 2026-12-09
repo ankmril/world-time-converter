@@ -7,8 +7,9 @@
    TYPE VT323 (a pixel terminal face) for the query and the times, the loudest text; IBM Plex Mono for the rest,
         labels and buttons in capitals
    SHAPE square corners, hard 1–2px rules, crisp grid lines; inverse video for anything selected
-   LAYOUT one panel: title bar, prompt, readout, chart, status bar. The chart always has cities across the bottom and
-        time up the side; when the cities don't fit the pane it scrolls sideways, the side with more fading out */
+   LAYOUT one panel: title bar, prompt, readout, chart, status bar. Laptops, tablets and TVs: cities across the bottom,
+        time up the side, scrolling sideways (the side with more fading out) if they don't fit. Phones: cities down the
+        side, time across the top. Chosen by the device's screen, never by the window, so it doesn't flip */
 /* each colour is light-dark(day, night): it follows the system unless the theme toggle pins data-theme */
 :root{color-scheme:light dark;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--pix:VT323,ui-monospace,Menlo,monospace;
   --page:light-dark(#e6dcc3,#0d0e11);--grid:light-dark(rgb(28 24 16/.07),rgb(255 255 255/.03));--bg:light-dark(#f8f2e2,#17191e);
@@ -71,6 +72,9 @@ h1{display:flex;align-items:center;margin:0;font-size:13px;line-height:1;font-we
 #fig.sl{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px);mask-image:linear-gradient(90deg,transparent,#000 40px)}
 #fig.sr{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
 #fig.sl.sr{-webkit-mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent);mask-image:linear-gradient(90deg,transparent,#000 40px,#000 calc(100% - 40px),transparent)}
+/* on a phone the time runs sideways: vertical swipes scroll the page, sideways drags move the time */
+#fig.down{touch-action:pan-y}
+#fig.down #plot{cursor:ew-resize}
 #fig:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
 #plot{display:block;width:100%;cursor:ns-resize;transition:opacity .2s}
 .stale #plot{opacity:.3}

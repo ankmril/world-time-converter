@@ -27,9 +27,10 @@ js/
                  wall-clock time, abbreviation; plus the clock and date strings (timeParts, timeStr, dateStr, durStr)
   parser.js      builds the name index from DATA and Intl's zone ids, and reads typed text: parse, setMer,
                  resolvePlace; also exports BYNAME (places by name) and LOCAL (the viewer's own zone)
-  chart.js       the SVG line chart, always cities across and time up the side: createChart draws it (scrolling
-                 sideways when the cities don't fit), redraws on resize, and turns drags and arrow keys into a
-                 new time; also exports esc, the HTML escaper
+  chart.js       the SVG line chart: createChart draws it, redraws on resize, and turns drags and arrow keys into
+                 a new time; also exports esc, the HTML escaper. Layout is fixed per device (DOWN): phones (screen
+                 short side under 600px) get cities down the side, everything else cities across, scrolling
+                 sideways if they don't fit. It never depends on the window, so it never flips
   app.js         entry point: holds the state, writes the readout, wires up the controls (including the theme toggle), saves to localStorage
 ```
 

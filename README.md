@@ -27,10 +27,10 @@ With the input empty, the chart shows the time right now and keeps it current. I
 
 ## Using the chart
 
-- **Shift the time:** drag the chart up or down, or focus it and use the arrow keys (15 minutes per press, or an hour with Shift or Page Up/Down). The input updates to match.
+- **Shift the time:** drag the chart along its time axis, or focus it and use the arrow keys (15 minutes per press, or an hour with Shift or Page Up/Down). The input updates to match.
 - **Night hours:** 10pm to 7am local time is hatched, so you can see at a glance who's asleep.
 - **Midnight:** the firmer rule marks where the date changes.
-- **Layout:** cities run along the bottom and the time up the side, at every screen size. If the cities don't fit, as on a phone, swipe or scroll the chart sideways; the faded edge shows there's more.
+- **Layout:** on laptops, tablets and TVs the cities run along the bottom and the time up the side; if they don't fit, scroll the chart sideways (a faded edge shows there's more). On phones the cities run down the side and the time across the top. The layout goes by the device, so resizing a window or turning a phone never changes it.
 - **Highlights:** the place you typed is ringed and labelled. Your own zone appears as **You**, or is marked "you" if it's already on the list.
 
 The title bar switches between a 12-hour and 24-hour clock, and between light and dark (it follows your system until you choose). **Edit cities** in the status bar adds or removes cities, countries or zones, up to 12.
