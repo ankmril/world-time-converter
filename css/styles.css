@@ -1,36 +1,36 @@
 /* VOICE everyday utility with the face of an old measuring instrument: one prompt, one graph, a status line
-   IDEA by night a phosphor oscilloscope (amber trace on a dark tube, faint scanlines and glow); by day a chart-recorder
-        printout (ink on cream paper, a hard offset shadow). Same panel, same parts, two finishes
+   IDEA a chart-recorder printout: ink on cream paper with a hard offset shadow by day; the same printout on graphite
+        by night, soft off-white ink, nothing glowing. Same panel, same parts, two finishes
    PICTURE one line through every city's local time on a graticule; night hours (10pm–7am) hatched so sleepers show;
         midnight a firmer rule so the date change shows; the place you typed is a ringed square with its name in inverse
-   COLOUR dark: amber phosphor, cyan for the place you typed; light: cream paper, black ink, blue trace, red for the place you typed
+   COLOUR one palette in two finishes: paper or graphite, ink, a blue trace, red-orange for the place you typed
    TYPE VT323 (a pixel terminal face) for the query and the times, the loudest text; IBM Plex Mono for the rest,
         labels and buttons in capitals
-   SHAPE square corners, hard 1–2px rules, crisp grid lines; inverse video for the title bar and anything selected
+   SHAPE square corners, hard 1–2px rules, crisp grid lines; inverse video for anything selected
    LAYOUT one panel: title bar, prompt, readout, chart, status bar. Laptop: cities across the bottom, time up the side;
         phone and narrow panes: cities down the side, time across the top */
-:root{--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--pix:VT323,ui-monospace,Menlo,monospace;
-  --page:#e6dcc3;--grid:rgb(28 24 16/.07);--bg:#f8f2e2;--ink:#1c1810;--mute:#665c49;--rule:#e2d6ba;--mid:#ad9b77;--line:#c4b592;--ser:#1d4cb3;--acc:#cf3a17;--hatch:#ded0ad;
-  --sh:6px 6px 0 #1c1810;--bd:#1c1810;--glow:none;--tglow:none;--scan:none;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--page:#050402;--grid:transparent;--bg:#0f0b05;--ink:#ffc46b;--mute:#b98d4c;--rule:#2a200f;--mid:#5f4820;--line:#4d3a18;--ser:#ffad1f;--acc:#62e3ff;--hatch:#241b0c;
-  --sh:0 0 0 1px #000,0 0 60px rgb(255 160 20/.08);--bd:#5f4820;--glow:drop-shadow(0 0 2.5px rgb(255 165 30/.5));--tglow:0 0 7px rgb(255 165 30/.35);--scan:repeating-linear-gradient(0deg,rgb(0 0 0/.2) 0 1px,transparent 1px 3px);color-scheme:dark}}
-:root[data-theme=dark]{--page:#050402;--grid:transparent;--bg:#0f0b05;--ink:#ffc46b;--mute:#b98d4c;--rule:#2a200f;--mid:#5f4820;--line:#4d3a18;--ser:#ffad1f;--acc:#62e3ff;--hatch:#241b0c;
-  --sh:0 0 0 1px #000,0 0 60px rgb(255 160 20/.08);--bd:#5f4820;--glow:drop-shadow(0 0 2.5px rgb(255 165 30/.5));--tglow:0 0 7px rgb(255 165 30/.35);--scan:repeating-linear-gradient(0deg,rgb(0 0 0/.2) 0 1px,transparent 1px 3px);color-scheme:dark}
+/* each colour is light-dark(day, night): it follows the system unless the theme toggle pins data-theme */
+:root{color-scheme:light dark;--mono:"IBM Plex Mono",ui-monospace,Menlo,Consolas,monospace;--pix:VT323,ui-monospace,Menlo,monospace;
+  --page:light-dark(#e6dcc3,#0d0e11);--grid:light-dark(rgb(28 24 16/.07),rgb(255 255 255/.03));--bg:light-dark(#f8f2e2,#17191e);
+  --ink:light-dark(#1c1810,#e3e4e6);--mute:light-dark(#665c49,#8f949d);--rule:light-dark(#e2d6ba,#262a31);--mid:light-dark(#ad9b77,#4a505b);
+  --line:light-dark(#c4b592,#373c45);--hatch:light-dark(#ded0ad,#282c34);--ser:light-dark(#1d4cb3,#7aa2ff);--acc:light-dark(#cf3a17,#ff6e4e);
+  --bd:light-dark(#1c1810,#3b4049);--barbg:light-dark(#1c1810,#25282f);--barfg:light-dark(#f8f2e2,#e3e4e6);--sh:6px 6px 0 light-dark(#1c1810,#000)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{-webkit-text-size-adjust:100%}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 30%,transparent 40%,rgb(0 0 0/.06)),linear-gradient(var(--grid) 1px,transparent 1px) 0 0/24px 24px,linear-gradient(90deg,var(--grid) 1px,transparent 1px) 0 0/24px 24px,var(--page);
-  color:var(--ink);font:15px/1.5 var(--mono);text-shadow:var(--tglow);overflow-x:clip;-webkit-font-smoothing:antialiased}
-button,input{font:inherit;color:inherit;text-shadow:inherit}
+  color:var(--ink);font:15px/1.5 var(--mono);overflow-x:clip;-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}
 button{border-radius:0}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-::selection{background:var(--acc);color:var(--bg);text-shadow:none}
+::selection{background:var(--acc);color:var(--bg)}
 .wrap{max-width:940px;margin:0 auto;padding:clamp(12px,4vw,44px) clamp(10px,3vw,32px) 40px}
 .panel{position:relative;background:var(--bg);border:2px solid var(--bd);box-shadow:var(--sh)}
-.panel::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--scan)}
 
-/* title bar: inverse video */
-.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:0 4px 0 14px;background:var(--ink);color:var(--bg);text-shadow:none}
+/* title bar: ink on paper by day, a dim strip by night */
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:46px;padding:0 4px 0 14px;background:var(--barbg);color:var(--barfg)}
 h1{display:flex;align-items:center;margin:0;font-size:13px;line-height:1;font-weight:600;letter-spacing:.14em;text-transform:uppercase;white-space:nowrap}
 .mk{width:10px;height:10px;margin-right:10px;background:var(--acc)}
 .tools{display:flex;align-items:center;gap:6px}
@@ -41,8 +41,8 @@ h1{display:flex;align-items:center;margin:0;font-size:13px;line-height:1;font-we
 .seg{display:flex;border:1.5px solid currentColor}
 .seg button{min-width:44px;height:30px;padding:0 8px;border:0;background:none;color:inherit;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 .seg button+button{border-left:1.5px solid currentColor}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);text-shadow:none}
-.bar .seg button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.bar .seg button[aria-pressed=true]{background:var(--barfg);color:var(--barbg)}
 .seg button[aria-pressed=false]:hover{background:color-mix(in srgb,currentColor 14%,transparent)}
 
 .body{padding:clamp(14px,3vw,26px) clamp(12px,3vw,26px) 8px}
@@ -68,7 +68,7 @@ h1{display:flex;align-items:center;margin:0;font-size:13px;line-height:1;font-we
 /* the graph */
 #fig{position:relative;margin-top:18px;outline:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 #fig:focus-visible{outline:2px solid var(--acc);outline-offset:4px}
-#plot{display:block;width:100%;filter:var(--glow);transition:opacity .2s}
+#plot{display:block;width:100%;transition:opacity .2s}
 .stale #plot{opacity:.3}
 #plot text{fill:var(--ink);font-family:var(--mono)}
 #plot .tk{font-size:12px;fill:var(--mute)}
@@ -97,15 +97,15 @@ h1{display:flex;align-items:center;margin:0;font-size:13px;line-height:1;font-we
 .chip{display:flex;align-items:center;gap:8px;height:36px;padding:0 6px 0 12px;border:1.5px solid var(--line);background:none;font-size:13px;font-weight:500;text-transform:uppercase;cursor:pointer}
 .chip span{display:grid;place-items:center;width:22px;height:22px;color:var(--mute);font-size:16px}
 .chip:hover{border-color:var(--acc)}
-.chip:hover span{background:var(--acc);color:var(--bg);text-shadow:none}
+.chip:hover span{background:var(--acc);color:var(--bg)}
 #add{display:flex;align-items:center;gap:8px;margin-top:14px;border:2px solid var(--line);padding-right:6px}
 #add:focus-within{border-color:var(--ink)}
 #add .pr{padding:0 2px 0 12px;font-size:30px}
 #addq{flex:1 1 auto;height:46px;padding:0 4px;border:0;border-radius:0;background:transparent;font-size:15px;outline:none;caret-color:var(--acc)}
 #addq::placeholder{color:var(--mute);opacity:.7}
-.btn{flex:none;height:34px;padding:0 14px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;text-shadow:none;cursor:pointer}
+.btn{flex:none;height:34px;padding:0 14px;border:1.5px solid var(--ink);background:var(--ink);color:var(--bg);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;cursor:pointer}
 .btn:hover{background:var(--acc);border-color:var(--acc)}
-.btn.ghost{background:none;color:var(--mute);border-color:var(--line);text-shadow:inherit}
+.btn.ghost{background:none;color:var(--mute);border-color:var(--line)}
 .btn.ghost:hover{color:var(--ink);border-color:var(--ink)}
 .row2{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;min-height:46px;margin-top:4px}
 
