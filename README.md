@@ -39,12 +39,12 @@ Your city list, clock format and theme are saved in the browser's local storage,
 
 ### On a phone
 
-Cities run down the side, and you drag the chart sideways to shift the time.
+Cities run down the side with the earliest at the bottom, so the line climbs to the top right as it does on a laptop. Drag the chart sideways to shift the time.
 
 <p>
-  <img src="docs/world-time-phone-light.png" width="280" alt="The phone layout in the light theme: the query 9am london, with seven cities listed down the side and their times on a chart across the top. London is highlighted.">
+  <img src="docs/world-time-mobile-light.png" width="280" alt="The phone layout in the light theme: the query 9am london, with seven cities listed down the side, earliest at the bottom, and a line climbing to the top right. London is highlighted.">
   &nbsp;
-  <img src="docs/world-time-phone-dark.png" width="280" alt="The same phone layout in the dark theme.">
+  <img src="docs/world-time-mobile-dark.png" width="280" alt="The same phone layout in the dark theme.">
 </p>
 
 ## Running it locally

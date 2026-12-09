@@ -92,10 +92,10 @@ function createChart(fig,svg,{view,setInstant}){
     const marks=xy=>pts.map((p,i)=>[p,i]).sort((a,b)=>(a[0].role==='src')-(b[0].role==='src')).map(([p,i])=>mark(...xy(p,i),p.role==='src')).join('');
     let H,o='',clip,plotLen,CW=W;
     if(DOWN){
-      /* phone: cities down the side, time across the top */
+      /* phone: cities down the side, earliest at the bottom, and time across the top, so the line climbs to the top right */
       const rowH=60,top=38,labW=Math.round(clamp(W*.38,120,180)),L=labW+16,R=14,pw=W-L-R;
       H=top+n*rowH+4;plotLen=pw;
-      const X=v=>L+pw*(v-lo)/(hi-lo),Y=i=>top+rowH*(i+.5),every=pw/(ticks.length-1)<58?2:1,y0=top-8,y1=H-2;
+      const X=v=>L+pw*(v-lo)/(hi-lo),Y=i=>top+rowH*(n-i-.5),every=pw/(ticks.length-1)<58?2:1,y0=top-8,y1=H-2;
       nights.forEach(([a,b])=>o+='<rect class="nt" x="'+r1(X(a))+'" y="'+y0+'" width="'+r1(X(b)-X(a))+'" height="'+(y1-y0)+'"/>');
       for(let v=lo+minor;v<hi;v+=minor)if(v%step)o+='<line class="g n" x1="'+r1(X(v))+'" x2="'+r1(X(v))+'" y1="'+y0+'" y2="'+y1+'"/>';
       pts.forEach((p,i)=>o+='<line class="g n" x1="'+L+'" x2="'+(L+pw)+'" y1="'+r1(Y(i))+'" y2="'+r1(Y(i))+'"/>');
@@ -114,7 +114,7 @@ function createChart(fig,svg,{view,setInstant}){
         o+='<text class="tm" x="0" y="'+r1(y+17)+'">'+esc(hm)+(ap?'<tspan class="ap" dx="3">'+ap+'</tspan>':'')+(room>24?'<tspan class="zn" dx="8">'+esc(fit(p.zone,12,400,room))+'</tspan>':'')+'</text></g>';
       });
       clip=[L-11,y0,pw+22,y1-y0];
-      o+='<g clip-path="url(#cp)"><path class="ln" d="'+curve(pts.map((p,i)=>[Y(i),X(p.v)]),true)+'"/>'+marks((p,i)=>[X(p.v),Y(i)])+'</g>';
+      o+='<g clip-path="url(#cp)"><path class="ln" d="'+curve(pts.map((p,i)=>[Y(i),X(p.v)]).reverse(),true)+'"/>'+marks((p,i)=>[X(p.v),Y(i)])+'</g>';
     }else{
       /* laptop, tablet, TV: cities across the bottom, time up the side; a column never gets narrower than COL */
       const T=14,B=92,L=64,R=12,slot=Math.max((W-L-R)/n,COL),pw=slot*n;
