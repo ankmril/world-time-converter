@@ -1,1 +1,65 @@
-# world-time-converter
+# World Time Converter
+
+Type a time and a place in plain words, such as `4am ist`, `noon tokyo tomorrow` or `9pm london to pst`, and one line chart shows that moment in every city on your list.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
+  <img src="docs/screenshot-light.png" alt="World Time Converter: the query 9am london to pst, with a line chart of that moment in seven cities from Pacific time to Sydney. London is highlighted and night hours are hatched.">
+</picture>
+
+The page looks like an old chart-recorder printout: ink on cream paper by day, the same printout on graphite by night. It's one HTML page with plain CSS and JavaScript modules, with no build step and no dependencies.
+
+## What you can type
+
+| Query | Shows |
+|---|---|
+| `4am ist`, `16:00 pst`, `3pm utc+5:30` | A time in a zone, by abbreviation or offset |
+| `noon tokyo tomorrow`, `midnight sydney` | A time in a city, by name |
+| `9am germany`, `7pm india` | A time in a country |
+| `9pm london to pst` | A conversion; the target joins the chart |
+| `10:30 new york to tokyo and london` | A conversion to several places |
+| `15 mins to 7 est`, `half past 8 paris` | Spoken times |
+| `friday 9am berlin`, `25 dec 10am nyc` | A weekday or a date |
+| `in 3 hours`, `2 hours ago` | A time relative to now |
+| `1733800000` | A Unix timestamp |
+
+With the input empty, the chart shows the time right now and keeps it current. If a time could be morning or evening, an AM/PM switch appears under the input. If you type an abbreviation that isn't in use on that date (say `est` in July), a note explains how it was read.
+
+## Using the chart
+
+- **Shift the time:** drag the chart, or focus it and use the arrow keys (15 minutes per press, or an hour with Shift or Page Up/Down). The input updates to match.
+- **Night hours:** 10pm to 7am local time is hatched, so you can see at a glance who's asleep.
+- **Midnight:** the firmer rule marks where the date changes.
+- **Highlights:** the place you typed is ringed and labelled. Your own zone appears as **You**, or is marked "you" if it's already on the list.
+
+The title bar switches between a 12-hour and 24-hour clock, and between light and dark (it follows your system until you choose). **Edit cities** in the status bar adds or removes cities, countries or zones, up to 12.
+
+Your city list, clock format and theme are saved in the browser's local storage, along with your last query for six hours. Nothing is sent anywhere. The only outside request is for the fonts, which load from Google Fonts.
+
+## Running it locally
+
+The scripts are ES modules, and browsers won't load those from a `file://` page, so serve the folder over HTTP:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>. Any static host, such as GitHub Pages, works the same way.
+
+It needs a current browser: Chrome or Edge 123+, Firefox 120+, or Safari 17.5+.
+
+## Project layout
+
+```
+index.html        the page's markup
+css/styles.css    all styles; the design notes are at the top, and each colour is a light/dark pair
+js/
+  app.js          entry point: state, readout, controls, saved settings
+  chart.js        draws the SVG chart and handles dragging and arrow keys
+  parser.js       reads typed queries and resolves place names
+  timezone.js     time zone maths, using the browser's built-in time zone data
+  data.js         reference tables: places, aliases, zone abbreviations
+docs/             screenshots for this README
+```
+
+To add a place or an alias, edit `DATA` in `js/data.js`; the format is in the comment above it.
