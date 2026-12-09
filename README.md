@@ -37,6 +37,16 @@ The title bar switches between a 12-hour and 24-hour clock, and between light an
 
 Your city list, clock format and theme are saved in the browser's local storage, along with your last query for six hours. Nothing is sent anywhere. The only outside request is for the fonts, which load from Google Fonts.
 
+### On a phone
+
+Cities run down the side, and you drag the chart sideways to shift the time.
+
+<p>
+  <img src="docs/world-time-phone-light.png" width="280" alt="The phone layout in the light theme: the query 9am london, with seven cities listed down the side and their times on a chart across the top. London is highlighted.">
+  &nbsp;
+  <img src="docs/world-time-phone-dark.png" width="280" alt="The same phone layout in the dark theme.">
+</p>
+
 ## Running it locally
 
 The scripts are ES modules, and browsers won't load those from a `file://` page, so serve the folder over HTTP:
@@ -60,7 +70,7 @@ js/
   parser.js       reads typed queries and resolves place names
   timezone.js     time zone maths, using the browser's built-in time zone data
   data.js         reference tables: places, aliases, zone abbreviations
-docs/             screenshots for this README
+docs/             screenshots for this README (laptop and phone, light and dark)
 ```
 
 To add a place or an alias, edit `DATA` in `js/data.js`; the format is in the comment above it.
