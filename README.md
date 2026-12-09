@@ -3,8 +3,8 @@
 Type a time and a place in plain words, such as `4am ist`, `noon tokyo tomorrow` or `9pm london to pst`, and one line chart shows that moment in every city on your list.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="docs/screenshot-dark.png">
-  <img src="docs/screenshot-light.png" alt="World Time Converter: the query 9am london to pst, with a line chart of that moment in seven cities from Pacific time to Sydney. London is highlighted and night hours are hatched.">
+  <source media="(prefers-color-scheme: dark)" srcset="docs/world-time-dark.png">
+  <img src="docs/world-time-light.png" alt="World Time Converter: the query 9am london to pst, with a line chart of that moment in seven cities from Pacific time to Sydney. London is highlighted and night hours are hatched.">
 </picture>
 
 The page looks like an old chart-recorder printout: ink on cream paper by day, the same printout on graphite by night. It's one HTML page with plain CSS and JavaScript modules, with no build step and no dependencies.

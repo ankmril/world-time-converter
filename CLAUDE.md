@@ -16,7 +16,8 @@ Then open http://localhost:8000. Any static host works the same way.
 
 ```
 index.html       markup only; links css/styles.css and loads js/app.js as a module
-README.md        the GitHub front page; its screenshots live in docs/
+README.md        the GitHub front page; its screenshots live in docs/ (when one changes, save it under a new
+                 file name: GitHub and browsers cache README images by URL, so a replaced file can keep showing)
 css/
   styles.css     all styles; the design brief is the comment at the top, and each colour is one
                  light-dark(day, night) pair in :root
