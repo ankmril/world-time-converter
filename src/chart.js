@@ -1,6 +1,7 @@
-/* The graph: a plain line chart with the cities along one axis and the clock along the other, one smooth line through
-   every city's local time, and midnight drawn as a firmer rule. Laptop widths put the cities across the bottom; narrow
-   ones put them down the side. Also exports esc, the HTML escaper the markup is built with. */
+/* The graph: a line chart with the cities along one axis and the clock along the other, one smooth line through
+   every city's local time, on a graticule with night hours (10pm–7am) hatched and midnight drawn as a firmer rule.
+   Laptop widths put the cities across the bottom; narrow ones put them down the side. Also exports esc, the HTML
+   escaper the markup is built with. */
 import {MON,WD,WDL} from './data.js';
 import {pad,wall,abbrFor,fmtOff,keyOf,timeParts,timeStr} from './timezone.js';
 import {LOCAL} from './parser.js';
@@ -10,12 +11,14 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const r1=n=>Math.round(n*10)/10;
 
 /* ---------- the graph ---------- */
+/* the two faces: MONO (IBM Plex Mono) for names, zones and ticks, PIX (VT323) for the times; tw measures text in one */
+const MONO='"IBM Plex Mono", ui-monospace, Menlo, monospace',PIX='VT323, ui-monospace, Menlo, monospace';
 const cv=document.createElement('canvas').getContext('2d');
+function tw(text,size,weight,fam){cv.font=weight+' '+size+'px '+(fam||MONO);return cv.measureText(text).width}
 function fit(text,size,weight,max){
-  cv.font=weight+' '+size+'px Barlow, system-ui, -apple-system, sans-serif';
-  if(cv.measureText(text).width<=max)return text;
+  if(tw(text,size,weight)<=max)return text;
   let s=text;
-  while(s.length>1&&cv.measureText(s+'…').width>max)s=s.slice(0,-1);
+  while(s.length>1&&tw(s+'…',size,weight)>max)s=s.slice(0,-1);
   return s.trim()+'…';
 }
 function points(st,day,cities){
@@ -76,48 +79,63 @@ function createChart(fig,svg,{view,setInstant}){
       if(hi-lo<2*step){lo-=step;hi+=step}
     }
     const ticks=[];for(let v=lo;v<=hi;v+=step)ticks.push(v);
+    /* night is 10pm to 7am local; since the time axis is each city's own clock, it's one band per night for all of them */
+    const nights=[];for(let d=Math.floor(lo/1440);d<=Math.ceil(hi/1440);d++){const a=Math.max(lo,d*1440-120),b=Math.min(hi,d*1440+420);if(b>a)nights.push([a,b])}
+    const minor=step>=180?60:step/4,isMid=v=>((v%1440)+1440)%1440===0;
+    /* square markers; the place you typed gets a ring and goes on top */
+    const mark=(x,y,s)=>s?'<rect class="ring" x="'+r1(x-10)+'" y="'+r1(y-10)+'" width="20" height="20"/><rect class="dot s" x="'+r1(x-6)+'" y="'+r1(y-6)+'" width="12" height="12"/>'
+      :'<rect class="dot" x="'+r1(x-4.5)+'" y="'+r1(y-4.5)+'" width="9" height="9"/>';
+    const marks=xy=>pts.map((p,i)=>[p,i]).sort((a,b)=>(a[0].role==='src')-(b[0].role==='src')).map(([p,i])=>mark(...xy(p,i),p.role==='src')).join('');
     let H,o='',clip,plotLen;
     if(vert){
-      const rowH=56,top=36,labW=Math.round(clamp(W*.36,112,170)),L=labW+18,R=18,pw=W-L-R;
+      const rowH=60,top=38,labW=Math.round(clamp(W*.38,120,180)),L=labW+16,R=14,pw=W-L-R;
       H=top+n*rowH+4;plotLen=pw;
-      const X=v=>L+pw*(v-lo)/(hi-lo),Y=i=>top+rowH*(i+.5),every=pw/(ticks.length-1)<52?2:1;
+      const X=v=>L+pw*(v-lo)/(hi-lo),Y=i=>top+rowH*(i+.5),every=pw/(ticks.length-1)<58?2:1,y0=top-8,y1=H-2;
+      nights.forEach(([a,b])=>o+='<rect class="nt" x="'+r1(X(a))+'" y="'+y0+'" width="'+r1(X(b)-X(a))+'" height="'+(y1-y0)+'"/>');
+      for(let v=lo+minor;v<hi;v+=minor)if(v%step)o+='<line class="g n" x1="'+r1(X(v))+'" x2="'+r1(X(v))+'" y1="'+y0+'" y2="'+y1+'"/>';
+      pts.forEach((p,i)=>o+='<line class="g n" x1="'+L+'" x2="'+(L+pw)+'" y1="'+r1(Y(i))+'" y2="'+r1(Y(i))+'"/>');
       ticks.forEach((v,k)=>{
-        const x=r1(X(v)),mid=((v%1440)+1440)%1440===0;
-        o+='<line class="g'+(mid?' m':'')+'" x1="'+x+'" x2="'+x+'" y1="'+(top-8)+'" y2="'+(H-2)+'"/>';
-        if(mid||((v/step)%every+every)%every===0)o+='<text class="tk'+(mid?' m':'')+'" x="'+x+'" y="16" text-anchor="'+(k===0?'start':k===ticks.length-1?'end':'middle')+'">'+esc(tickText(v,day,fmt))+'</text>';
+        const x=r1(X(v)),mid=isMid(v);
+        o+='<line class="g'+(mid?' m':'')+'" x1="'+x+'" x2="'+x+'" y1="'+(y0-5)+'" y2="'+y1+'"/>';
+        if(mid||((v/step)%every+every)%every===0)o+='<text class="tk'+(mid?' m':'')+'" x="'+x+'" y="18" text-anchor="'+(k===0?'start':k===ticks.length-1?'end':'middle')+'">'+esc(tickText(v,day,fmt))+'</text>';
       });
+      o+='<rect class="fr" x="'+L+'" y="'+y0+'" width="'+pw+'" height="'+(y1-y0)+'"/>';
       pts.forEach((p,i)=>{
-        const y=Y(i),[hm,ap]=timeParts(p.w.h,p.w.mi,fmt),nm=fit(p.name,14,p.role==='src'?600:500,labW);
-        o+='<g class="'+p.role+'"><text class="cn" x="0" y="'+r1(y-5)+'">'+esc(nm)+'</text>';
-        o+='<text class="tm" x="0" y="'+r1(y+15)+'">'+esc(hm)+(ap?'<tspan class="zn" dx="3">'+ap+'</tspan>':'')+'<tspan class="zn" dx="7">'+esc(fit(p.zone,13,400,labW-60))+'</tspan></text></g>';
+        const y=Y(i),[hm,ap]=timeParts(p.w.h,p.w.mi,fmt),src=p.role==='src',nm=fit(p.name,13,src?600:500,src?labW-10:labW);
+        const room=labW-tw(hm,26,400,PIX)-(ap?3+tw(ap,18,400,PIX):0)-8;
+        o+='<g class="'+p.role+'">';
+        if(src)o+='<rect class="tag" x="0" y="'+r1(y-22)+'" width="'+r1(tw(nm,13,600)+10)+'" height="18"/>';
+        o+='<text class="cn" x="'+(src?5:0)+'" y="'+r1(y-8)+'">'+esc(nm)+'</text>';
+        o+='<text class="tm" x="0" y="'+r1(y+17)+'">'+esc(hm)+(ap?'<tspan class="ap" dx="3">'+ap+'</tspan>':'')+(room>24?'<tspan class="zn" dx="8">'+esc(fit(p.zone,12,400,room))+'</tspan>':'')+'</text></g>';
       });
-      clip=[L-10,top-8,pw+20,n*rowH+8];
-      o+='<clipPath id="cp"><rect x="'+clip[0]+'" y="'+clip[1]+'" width="'+clip[2]+'" height="'+clip[3]+'"/></clipPath><g clip-path="url(#cp)">';
-      o+='<path class="ln" d="'+curve(pts.map((p,i)=>[Y(i),X(p.v)]),true)+'"/>';
-      pts.forEach((p,i)=>o+='<circle class="dot'+(p.role==='src'?' s':'')+'" cx="'+r1(X(p.v))+'" cy="'+r1(Y(i))+'" r="'+(p.role==='src'?6.5:5)+'"/>');
-      o+='</g>';
+      clip=[L-11,y0,pw+22,y1-y0];
+      o+='<g clip-path="url(#cp)"><path class="ln" d="'+curve(pts.map((p,i)=>[Y(i),X(p.v)]),true)+'"/>'+marks((p,i)=>[X(p.v),Y(i)])+'</g>';
     }else{
-      const T=18,B=86,L=62,R=10;
-      H=Math.round(clamp(W*.42,300,420));
+      const T=14,B=92,L=64,R=12;
+      H=Math.round(clamp(W*.44,320,440));
       const ph=H-T-B,pw=W-L-R,slot=pw/n;plotLen=ph;
       const X=i=>L+slot*(i+.5),Y=v=>T+ph*(1-(v-lo)/(hi-lo)),every=ph/(ticks.length-1)<30?2:1;
-      ticks.forEach((v,k)=>{
-        const y=r1(Y(v)),mid=((v%1440)+1440)%1440===0;
-        o+='<line class="g'+(mid?' m':'')+'" x1="'+(L-4)+'" x2="'+(W-R)+'" y1="'+y+'" y2="'+y+'"/>';
+      nights.forEach(([a,b])=>o+='<rect class="nt" x="'+L+'" y="'+r1(Y(b))+'" width="'+pw+'" height="'+r1(Y(a)-Y(b))+'"/>');
+      for(let v=lo+minor;v<hi;v+=minor)if(v%step)o+='<line class="g n" x1="'+L+'" x2="'+(L+pw)+'" y1="'+r1(Y(v))+'" y2="'+r1(Y(v))+'"/>';
+      pts.forEach((p,i)=>o+='<line class="g n" x1="'+r1(X(i))+'" x2="'+r1(X(i))+'" y1="'+T+'" y2="'+(T+ph)+'"/>');
+      ticks.forEach(v=>{
+        const y=r1(Y(v)),mid=isMid(v);
+        o+='<line class="g'+(mid?' m':'')+'" x1="'+(L-6)+'" x2="'+(L+pw)+'" y1="'+y+'" y2="'+y+'"/>';
         if(mid||((v/step)%every+every)%every===0)o+='<text class="tk'+(mid?' m':'')+'" x="'+(L-12)+'" y="'+r1(y+4)+'" text-anchor="end">'+esc(tickText(v,day,fmt))+'</text>';
       });
+      o+='<rect class="fr" x="'+L+'" y="'+T+'" width="'+pw+'" height="'+ph+'"/>';
       pts.forEach((p,i)=>{
-        const x=r1(X(i)),[hm,ap]=timeParts(p.w.h,p.w.mi,fmt),max=slot-8;
-        o+='<g class="'+p.role+'" text-anchor="middle"><text class="tm" x="'+x+'" y="'+(T+ph+30)+'">'+esc(hm)+(ap?'<tspan class="zn" dx="3">'+ap+'</tspan>':'')+'</text>';
-        o+='<text class="cn" x="'+x+'" y="'+(T+ph+51)+'">'+esc(fit(p.name,14,p.role==='src'?600:500,max))+'</text>';
-        o+='<text class="zn" x="'+x+'" y="'+(T+ph+70)+'">'+esc(fit(p.zone,13,400,max))+'</text></g>';
+        const x=X(i),[hm,ap]=timeParts(p.w.h,p.w.mi,fmt),max=slot-8,src=p.role==='src',nm=fit(p.name,13,src?600:500,src?max-10:max);
+        o+='<g class="'+p.role+'" text-anchor="middle"><text class="tm" x="'+r1(x)+'" y="'+(T+ph+34)+'">'+esc(hm)+(ap?'<tspan class="ap" dx="3">'+ap+'</tspan>':'')+'</text>';
+        if(src){const w=tw(nm,13,600)+10;o+='<rect class="tag" x="'+r1(x-w/2)+'" y="'+(T+ph+43)+'" width="'+r1(w)+'" height="18"/>'}
+        o+='<text class="cn" x="'+r1(x)+'" y="'+(T+ph+56)+'">'+esc(nm)+'</text>';
+        o+='<text class="zn" x="'+r1(x)+'" y="'+(T+ph+76)+'">'+esc(fit(p.zone,12,400,max))+'</text></g>';
       });
-      clip=[L-4,T-10,pw+14,ph+20];
-      o+='<clipPath id="cp"><rect x="'+clip[0]+'" y="'+clip[1]+'" width="'+clip[2]+'" height="'+clip[3]+'"/></clipPath><g clip-path="url(#cp)">';
-      o+='<path class="ln" d="'+curve(pts.map((p,i)=>[X(i),Y(p.v)]),false)+'"/>';
-      pts.forEach((p,i)=>o+='<circle class="dot'+(p.role==='src'?' s':'')+'" cx="'+r1(X(i))+'" cy="'+r1(Y(p.v))+'" r="'+(p.role==='src'?6.5:5)+'"/>');
-      o+='</g>';
+      clip=[L-11,T-11,pw+22,ph+22];
+      o+='<g clip-path="url(#cp)"><path class="ln" d="'+curve(pts.map((p,i)=>[X(i),Y(p.v)]),false)+'"/>'+marks((p,i)=>[X(i),Y(p.v)])+'</g>';
     }
+    o='<defs><pattern id="nh" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line class="hl" x1="1" y1="0" x2="1" y2="5"/></pattern>'
+      +'<clipPath id="cp"><rect x="'+r1(clip[0])+'" y="'+r1(clip[1])+'" width="'+r1(clip[2])+'" height="'+r1(clip[3])+'"/></clipPath></defs>'+o;
     o='<title>'+(vert?'Drag sideways':'Drag up or down')+' to change the time</title>'+o;
     svg.setAttribute('viewBox','0 0 '+W+' '+H);
     svg.setAttribute('height',H);
@@ -129,7 +147,8 @@ function createChart(fig,svg,{view,setInstant}){
   }
   const ro=new ResizeObserver(()=>draw());
   ro.observe(fig);
-  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>draw());
+  /* names are cut to fit using the web fonts' widths, so redraw once they arrive */
+  if(document.fonts){document.fonts.ready.then(()=>draw());document.fonts.addEventListener('loadingdone',()=>draw())}
 
   /* drag along the time axis; the scale holds still until the pointer lets go */
   svg.addEventListener('pointerdown',e=>{

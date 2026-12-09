@@ -6,38 +6,48 @@
 <title>World Time Converter</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=VT323&display=swap">
 <script>try{var t=JSON.parse(localStorage.getItem("wt.theme"));if(t==="dark"||t==="light")document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <main class="wrap">
-  <header>
-    <h1>World time</h1>
+ <div class="panel">
+  <header class="bar">
+    <h1><span class="mk" aria-hidden="true"></span>World time</h1>
     <div class="tools">
-      <div class="fmt" role="group" aria-label="Clock format"><button type="button" id="f12" aria-pressed="true">12h</button><button type="button" id="f24" aria-pressed="false">24h</button></div>
-      <button type="button" id="theme" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path id="ti" d=""/></svg></button>
+      <div class="seg" role="group" aria-label="Clock format"><button type="button" id="f12" aria-pressed="true">12h</button><button type="button" id="f24" aria-pressed="false">24h</button></div>
+      <button type="button" id="theme" aria-label="Switch to dark theme"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true"><path id="ti" d=""/></svg></button>
     </div>
   </header>
-  <div class="field">
-    <input id="q" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Try 4am ist" aria-label="Time to convert" aria-describedby="read">
-    <button type="button" id="clr" aria-label="Clear and show the current time" hidden>×</button>
+  <div class="body">
+    <div class="field">
+      <span class="pr" aria-hidden="true">&gt;</span>
+      <input id="q" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Try 4am ist" aria-label="Time to convert" aria-describedby="read">
+      <button type="button" id="clr" class="key" aria-label="Clear and show the current time" hidden>esc</button>
+    </div>
+    <div class="read">
+      <p id="read" aria-live="polite"></p>
+      <div class="seg mer" id="mer" role="group" aria-label="Morning or evening" hidden><button type="button" data-m="am">am</button><button type="button" data-m="pm">pm</button></div>
+    </div>
+    <div class="ex" id="ex" hidden></div>
+    <p class="note" id="note" hidden></p>
+    <div id="fig" tabindex="0" aria-label="Times by city. Arrow keys shift the time."><svg id="plot" role="img" aria-label="Times by city"></svg></div>
+    <div class="editp" id="editp" hidden>
+      <div class="chips" id="chips"></div>
+      <form id="add" autocomplete="off">
+        <span class="pr" aria-hidden="true">+</span>
+        <input id="addq" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Add a city, country or zone" aria-label="Add a city">
+        <button type="submit" class="btn">Add</button>
+      </form>
+      <div class="row2"><p class="note" id="addmsg" aria-live="polite"></p><button type="button" class="btn ghost" id="reset">Reset list</button></div>
+    </div>
   </div>
-  <div class="read">
-    <p id="read" aria-live="polite"></p>
-    <div class="mer" id="mer" role="group" aria-label="Morning or evening" hidden><button type="button" data-m="am">am</button><button type="button" data-m="pm">pm</button></div>
-  </div>
-  <p class="note" id="note" hidden></p>
-  <div id="fig" tabindex="0" aria-label="Times by city. Arrow keys shift the time."><svg id="plot" role="img" aria-label="Times by city"></svg></div>
-  <div class="foot"><button type="button" class="link" id="edit" aria-expanded="false" aria-controls="editp">Edit cities</button></div>
-  <div class="editp" id="editp" hidden>
-    <div class="chips" id="chips"></div>
-    <form id="add" autocomplete="off">
-      <input id="addq" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" placeholder="Add a city, country or zone" aria-label="Add a city">
-      <button type="submit" class="btn">Add</button>
-    </form>
-    <div class="row2"><p class="note" id="addmsg" aria-live="polite"></p><button type="button" class="link" id="reset">Reset list</button></div>
-  </div>
+  <footer class="foot">
+    <p class="hint"><span><span class="sw" aria-hidden="true"></span>Night <span id="nl">10pm–7am</span></span><span>Drag the chart<span class="kb"> or use the arrow keys</span> to shift the time</span></p>
+    <button type="button" class="btn" id="edit" aria-expanded="false" aria-controls="editp">Edit cities</button>
+  </footer>
+ </div>
 </main>
 <script type="module" src="src/app.js"></script>
 </body>
