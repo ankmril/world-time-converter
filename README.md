@@ -2,6 +2,8 @@
 
 Type a time and a place in plain words, such as `4am ist`, `noon tokyo tomorrow` or `9pm london to pst`, and one line chart shows that moment in every city on your list.
 
+Use it at <https://ankmril.github.io/world-time-converter/>, or get the Android app: [world-time.apk](https://github.com/ankmril/world-time-converter/releases/latest/download/world-time.apk).
+
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/world-time-dark.png">
   <img src="docs/world-time-light.png" alt="World Time Converter: the query 9am london to pst, with a line chart of that moment in seven cities from Pacific time to Sydney. London is highlighted and night hours are hatched.">
@@ -51,13 +53,15 @@ Cities run down the side with the earliest at the bottom, so the line climbs to 
 
 `android/` turns the page into a small Android app for Android 8 or later. The app holds the same page and code, with the fonts packed in, so it works offline, and it has no internet permission. It follows the phone's dark mode, and the status and navigation bars take the page's colour.
 
-To build it you need a JDK (17 or later) and two Android SDK packages, `build-tools;37.0.0` and `platforms;android-36`, in `$ANDROID_HOME` or `~/Library/Android/sdk`. Then run:
+**Download:** [world-time.apk](https://github.com/ankmril/world-time-converter/releases/latest/download/world-time.apk), from the [latest release](https://github.com/ankmril/world-time-converter/releases/latest). Open it on the phone to install it. Android asks once to allow installs from whichever app opened it, such as your browser or file manager. A newer release installs over the old one and keeps your cities and settings.
+
+To build it yourself you need a JDK (17 or later) and two Android SDK packages, `build-tools;37.0.0` and `platforms;android-36`, in `$ANDROID_HOME` or `~/Library/Android/sdk`. Then run:
 
 ```bash
 android/build.sh
 ```
 
-That writes `android/build/world-time.apk`. To install it, copy it to the phone and open it there. Android asks once to allow installs from whichever app opens it, such as your file manager or browser.
+That writes `android/build/world-time.apk`. Copy it to the phone and open it there to install it.
 
 The first build makes a signing key in `android/signing/`, which git ignores. Keep a copy of that folder: an update to an installed app must be signed with the same key, or Android refuses it.
 
