@@ -7,7 +7,7 @@ Type a time and a place in plain words, such as `4am ist`, `noon tokyo tomorrow`
   <img src="docs/world-time-light.png" alt="World Time Converter: the query 9am london to pst, with a line chart of that moment in seven cities from Pacific time to Sydney. London is highlighted and night hours are hatched.">
 </picture>
 
-The page looks like an old chart-recorder printout: ink on cream paper by day, the same printout on graphite by night. It's one HTML page with plain CSS and JavaScript modules, with no build step and no dependencies.
+The page looks like an old chart-recorder printout: ink on cream paper by day, the same printout on graphite by night. It's one HTML page with plain CSS and JavaScript, and the part that does the work (the place list, time zone maths and the reader for what you type) is written in Rust and compiled to WebAssembly. The compiled file is committed, so the site itself has no build step and no dependencies.
 
 ## What you can type
 
@@ -73,6 +73,18 @@ Then open <http://localhost:8000>. Any static host, such as GitHub Pages, works 
 
 It needs a current browser: Chrome or Edge 123+, Firefox 120+, or Safari 17.5+.
 
+## The Rust core
+
+`core/` is a Rust library that compiles to `js/core.wasm`. It holds the place list, the time zone maths, the query reader and the clock and date wording. `js/core.js` loads it and hands its functions to the rest of the page. The core asks the browser for time zone offsets (through `Intl`), so time zone rules still come from the browser's own up-to-date data.
+
+After changing anything in `core/`, rebuild the WebAssembly file and commit it with your change:
+
+```bash
+core/build.sh
+```
+
+That runs the core's tests, then writes `js/core.wasm`. It needs [Rust](https://rustup.rs) and its WebAssembly target (`rustup target add wasm32-unknown-unknown`). The core has one dependency, [`regex-lite`](https://crates.io/crates/regex-lite).
+
 ## Project layout
 
 ```
@@ -81,11 +93,12 @@ css/styles.css    all styles; the design notes are at the top, and each colour i
 js/
   app.js          entry point: state, readout, controls, saved settings
   chart.js        draws the SVG chart and handles dragging and arrow keys
-  parser.js       reads typed queries and resolves place names
-  timezone.js     time zone maths, using the browser's built-in time zone data
-  data.js         reference tables: places, aliases, zone abbreviations
+  core.js         loads core.wasm and exports its functions to the two files above
+  core.wasm       the Rust core, compiled (built by core/build.sh)
+core/             the Rust core: places, time zone maths, the query reader, clock and date wording
+  src/data.rs     reference tables: places, aliases, zone abbreviations
 docs/             screenshots for this README (laptop and phone, light and dark)
 android/          the Android app: build.sh packs the page into an APK, with the fonts in fonts/
 ```
 
-To add a place or an alias, edit `DATA` in `js/data.js`; the format is in the comment above it.
+To add a place or an alias, edit `DATA` in `core/src/data.rs` (the format is in the comment above it), then run `core/build.sh`.

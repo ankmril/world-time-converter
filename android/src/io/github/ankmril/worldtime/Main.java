@@ -84,7 +84,7 @@ public class Main extends Activity{
     switch(e){
       case "html":return "text/html";case "css":return "text/css";case "js":return "text/javascript";
       case "woff2":return "font/woff2";case "svg":return "image/svg+xml";case "png":return "image/png";
-      case "json":return "application/json";default:return "application/octet-stream";
+      case "json":return "application/json";case "wasm":return "application/wasm";default:return "application/octet-stream";
     }
   }
 

@@ -1,0 +1,19 @@
+[package]
+name = "worldtime-core"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "World Time Converter core: place data, time zone maths, the query parser, and the time and date wording, compiled to WebAssembly (js/core.wasm)"
+
+[lib]
+crate-type = ["cdylib", "rlib"]   # cdylib is the .wasm; rlib lets `cargo test` run natively
+
+[dependencies]
+regex-lite = "0.1"                # small regex engine with ASCII classes, like the JS patterns it replaces
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true

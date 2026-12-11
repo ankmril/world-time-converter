@@ -1,12 +1,13 @@
-/* Reference data: month and weekday names, the place table, the default cities, and zone abbreviations and aliases.
-   Plain tables with no logic beyond filling them in; edit places here. */
+//! Reference tables: month and weekday names, the place table, the default cities, and zone abbreviations and
+//! aliases. Plain data with no logic; add or change places here.
 
-const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+pub const MON:[&str;12]=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+pub const WD:[&str;7]=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+pub const WDL:[&str;7]=["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 
-/* name;zone;lat;lon;aliases. alias:s is a standard-time abbreviation, :d a daylight one, :a any other abbreviation */
-const DATA=`India;Asia/Kolkata;22;82.5;ist:a,india,indian,bharat,india standard time
+/// One place per line: name;zone;lat;lon;aliases. An alias ending in :s is a standard-time abbreviation, :d a
+/// daylight one, :a any other abbreviation; plain aliases are names. A line whose zone the browser doesn't know is skipped.
+pub const DATA:&str=r#"India;Asia/Kolkata;22;82.5;ist:a,india,indian,bharat,india standard time
 Pacific time;America/Los_Angeles;34.05;-118.24;pst:s,pdt:d,pt:a,pacific,pacific standard time:s,pacific daylight time:d
 Eastern time;America/New_York;40.71;-74.01;est:s,edt:d,et:a,eastern,eastern standard time:s,eastern daylight time:d
 Central time;America/Chicago;41.88;-87.63;cst:s,cdt:d,ct:a,central,central standard time:s,central daylight time:d
@@ -126,16 +127,49 @@ Brisbane;Australia/Brisbane;-27.47;153.03;queensland
 Sydney;Australia/Sydney;-33.87;151.21;aest:s,aedt:d,aet:a,australia
 Melbourne;Australia/Melbourne;-37.81;144.96;
 Auckland;Pacific/Auckland;-36.85;174.76;nzst:s,nzdt:d,nzt:a,new zealand,nz
-Wellington;Pacific/Auckland;-41.29;174.78;`;
-/* the cities on the graph until the list is edited */
-const DEFAULTS=['Los Angeles','New York','London','Dubai','Tokyo','Sydney'];
-/* abbreviations shown for a zone: standard time first, then daylight time if it has one */
-const ABBR={'America/Los_Angeles':'PST PDT','America/Vancouver':'PST PDT','America/Phoenix':'MST','America/Denver':'MST MDT','America/Chicago':'CST CDT','America/Mexico_City':'CST','America/New_York':'EST EDT','America/Toronto':'EST EDT','America/Halifax':'AST ADT','America/St_Johns':'NST NDT','America/Anchorage':'AKST AKDT','Pacific/Honolulu':'HST','America/Sao_Paulo':'BRT','America/Argentina/Buenos_Aires':'ART','Europe/London':'GMT BST','Europe/Dublin':'GMT IST','Europe/Lisbon':'WET WEST','Atlantic/Reykjavik':'GMT','Europe/Istanbul':'TRT','Europe/Moscow':'MSK','Africa/Lagos':'WAT','Africa/Nairobi':'EAT','Africa/Addis_Ababa':'EAT','Africa/Johannesburg':'SAST','Asia/Jerusalem':'IST IDT','Asia/Dubai':'GST','Asia/Karachi':'PKT','Asia/Kolkata':'IST','Asia/Kathmandu':'NPT','Asia/Bangkok':'ICT','Asia/Ho_Chi_Minh':'ICT','Asia/Jakarta':'WIB','Asia/Singapore':'SGT','Asia/Kuala_Lumpur':'MYT','Asia/Manila':'PHT','Asia/Hong_Kong':'HKT','Asia/Shanghai':'CST','Asia/Seoul':'KST','Asia/Tokyo':'JST','Australia/Perth':'AWST','Australia/Adelaide':'ACST ACDT','Australia/Brisbane':'AEST','Australia/Sydney':'AEST AEDT','Australia/Melbourne':'AEST AEDT','Pacific/Auckland':'NZST NZDT'};
-'Paris Madrid Brussels Amsterdam Berlin Zurich Rome Monaco Vienna Prague Warsaw Copenhagen Stockholm Oslo Budapest Belgrade'.split(' ').forEach(c=>ABBR['Europe/'+c]='CET CEST');
-'Europe/Athens Europe/Helsinki Europe/Kiev Europe/Bucharest Africa/Cairo'.split(' ').forEach(z=>ABBR[z]='EET EEST');
-/* legacy and alias zone ids, mapped to the ids used in DATA and ABBR */
-const CANON={'Asia/Calcutta':'Asia/Kolkata','Asia/Katmandu':'Asia/Kathmandu','Asia/Saigon':'Asia/Ho_Chi_Minh','Europe/Kyiv':'Europe/Kiev','America/Buenos_Aires':'America/Argentina/Buenos_Aires','America/Montreal':'America/Toronto','US/Pacific':'America/Los_Angeles','US/Mountain':'America/Denver','US/Central':'America/Chicago','US/Eastern':'America/New_York','Etc/UTC':'UTC','Etc/GMT':'UTC','GMT':'UTC','Etc/Universal':'UTC','Universal':'UTC','Zulu':'UTC','Etc/Zulu':'UTC'};
-/* city names from Intl zone ids that are not added to the name index */
-const SKIP=new Set(['wake','easter','midway','truk','chuuk','yap','johnston','enderbury','kanton','jersey','guernsey','stanley','knox','marengo','vevay','winamac','center','salem','beulah','tell city','petersburg','monticello','vincennes','rankin inlet','resolute','creston','regina','nome']);
+Wellington;Pacific/Auckland;-41.29;174.78;"#;
 
-export {MON,WD,WDL,DATA,DEFAULTS,ABBR,CANON,SKIP};
+/// The cities on the graph until the list is edited.
+pub const DEFAULTS:[&str;6]=["Los Angeles","New York","London","Dubai","Tokyo","Sydney"];
+
+/// Abbreviations shown for a zone: standard time first, then daylight time if it has one.
+pub const ABBR:&[(&str,&str)]=&[
+  ("Africa/Addis_Ababa","EAT"),("Africa/Cairo","EET EEST"),("Africa/Johannesburg","SAST"),
+  ("Africa/Lagos","WAT"),("Africa/Nairobi","EAT"),("America/Anchorage","AKST AKDT"),
+  ("America/Argentina/Buenos_Aires","ART"),("America/Chicago","CST CDT"),("America/Denver","MST MDT"),
+  ("America/Halifax","AST ADT"),("America/Los_Angeles","PST PDT"),("America/Mexico_City","CST"),
+  ("America/New_York","EST EDT"),("America/Phoenix","MST"),("America/Sao_Paulo","BRT"),
+  ("America/St_Johns","NST NDT"),("America/Toronto","EST EDT"),("America/Vancouver","PST PDT"),
+  ("Asia/Bangkok","ICT"),("Asia/Dubai","GST"),("Asia/Ho_Chi_Minh","ICT"),
+  ("Asia/Hong_Kong","HKT"),("Asia/Jakarta","WIB"),("Asia/Jerusalem","IST IDT"),
+  ("Asia/Karachi","PKT"),("Asia/Kathmandu","NPT"),("Asia/Kolkata","IST"),
+  ("Asia/Kuala_Lumpur","MYT"),("Asia/Manila","PHT"),("Asia/Seoul","KST"),
+  ("Asia/Shanghai","CST"),("Asia/Singapore","SGT"),("Asia/Tokyo","JST"),
+  ("Atlantic/Reykjavik","GMT"),("Australia/Adelaide","ACST ACDT"),("Australia/Brisbane","AEST"),
+  ("Australia/Melbourne","AEST AEDT"),("Australia/Perth","AWST"),("Australia/Sydney","AEST AEDT"),
+  ("Europe/Amsterdam","CET CEST"),("Europe/Athens","EET EEST"),("Europe/Belgrade","CET CEST"),
+  ("Europe/Berlin","CET CEST"),("Europe/Brussels","CET CEST"),("Europe/Bucharest","EET EEST"),
+  ("Europe/Budapest","CET CEST"),("Europe/Copenhagen","CET CEST"),("Europe/Dublin","GMT IST"),
+  ("Europe/Helsinki","EET EEST"),("Europe/Istanbul","TRT"),("Europe/Kiev","EET EEST"),
+  ("Europe/Lisbon","WET WEST"),("Europe/London","GMT BST"),("Europe/Madrid","CET CEST"),
+  ("Europe/Monaco","CET CEST"),("Europe/Moscow","MSK"),("Europe/Oslo","CET CEST"),
+  ("Europe/Paris","CET CEST"),("Europe/Prague","CET CEST"),("Europe/Rome","CET CEST"),
+  ("Europe/Stockholm","CET CEST"),("Europe/Vienna","CET CEST"),("Europe/Warsaw","CET CEST"),
+  ("Europe/Zurich","CET CEST"),("Pacific/Auckland","NZST NZDT"),("Pacific/Honolulu","HST"),
+];
+
+/// Legacy and alias zone ids, mapped to the ids used in DATA and ABBR.
+pub const CANON:&[(&str,&str)]=&[
+  ("Asia/Calcutta","Asia/Kolkata"),("Asia/Katmandu","Asia/Kathmandu"),
+  ("Asia/Saigon","Asia/Ho_Chi_Minh"),("Europe/Kyiv","Europe/Kiev"),
+  ("America/Buenos_Aires","America/Argentina/Buenos_Aires"),("America/Montreal","America/Toronto"),
+  ("US/Pacific","America/Los_Angeles"),("US/Mountain","America/Denver"),
+  ("US/Central","America/Chicago"),("US/Eastern","America/New_York"),
+  ("Etc/UTC","UTC"),("Etc/GMT","UTC"),
+  ("GMT","UTC"),("Etc/Universal","UTC"),
+  ("Universal","UTC"),("Zulu","UTC"),
+  ("Etc/Zulu","UTC"),
+];
+
+/// City names from the browser's zone ids that are not added to the name index.
+pub const SKIP:&[&str]=&["wake","easter","midway","truk","chuuk","yap","johnston","enderbury","kanton","jersey","guernsey","stanley","knox","marengo","vevay","winamac","center","salem","beulah","tell city","petersburg","monticello","vincennes","rankin inlet","resolute","creston","regina","nome"];

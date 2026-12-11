@@ -9,3 +9,6 @@ Thumbs.db
 # Android app: build output, and the signing key (secret; back it up elsewhere)
 android/build/
 android/signing/
+
+# Rust core: build output (the finished core is js/core.wasm, which is committed)
+core/target/

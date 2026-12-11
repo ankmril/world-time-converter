@@ -2,9 +2,7 @@
    every city's local time, on a graticule with night hours (10pm–7am) hatched and midnight drawn as a firmer rule.
    Phones get cities down the side and the clock across the top; every bigger screen gets cities across the bottom
    and the clock up the side, scrolling sideways if they don't fit. Also exports esc, the HTML escaper. */
-import {MON,WD,WDL} from './data.js';
-import {pad,wall,abbrFor,fmtOff,keyOf,timeParts,timeStr} from './timezone.js';
-import {LOCAL} from './parser.js';
+import {MON,WD,WDL,LOCAL,pad,wall,abbrFor,fmtOff,keyOf,timeParts,timeStr} from './core.js';
 
 const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');

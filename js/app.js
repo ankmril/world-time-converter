@@ -1,8 +1,6 @@
 /* The page, and the entry point. Holds the state (the parsed query, the city list, the clock format), writes the
    readout, has chart.js draw the graph, wires up the controls, and keeps the query, cities and format in localStorage. */
-import {MON,DEFAULTS} from './data.js';
-import {tzOK,wall,stdOff,isDST,abbrFor,fmtOff,offToken,fixedPlace,keyOf,timeStr,dateStr,durStr} from './timezone.js';
-import {BYNAME,LOCAL,parse,setMer,resolvePlace} from './parser.js';
+import {MON,DEFAULTS,BYNAME,LOCAL,tzOK,wall,stdOff,isDST,abbrFor,fmtOff,offToken,fixedPlace,keyOf,timeStr,dateStr,durStr,parse,setMer,resolvePlace} from './core.js';
 import {createChart,esc} from './chart.js';
 
 const $=id=>document.getElementById(id);
