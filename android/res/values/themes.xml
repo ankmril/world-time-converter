@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the page background (the page colour in css/styles.css) shows while the page loads; the light theme parent tells
+     the WebView to use the light colour scheme, and values-night switches both for dark mode -->
+<resources>
+  <color name="page">#e6dcc3</color>
+  <color name="icon_bg">#f8f2e2</color>
+  <style name="App" parent="android:Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">@color/page</item>
+    <item name="android:statusBarColor">@android:color/transparent</item>
+    <item name="android:windowLightStatusBar">true</item>
+  </style>
+</resources>

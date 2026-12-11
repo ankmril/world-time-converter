@@ -47,6 +47,20 @@ Cities run down the side with the earliest at the bottom, so the line climbs to 
   <img src="docs/world-time-mobile-dark.png" width="280" alt="The same phone layout in the dark theme.">
 </p>
 
+## Android app
+
+`android/` turns the page into a small Android app for Android 8 or later. The app holds the same page and code, with the fonts packed in, so it works offline, and it has no internet permission. It follows the phone's dark mode, and the status and navigation bars take the page's colour.
+
+To build it you need a JDK (17 or later) and two Android SDK packages, `build-tools;37.0.0` and `platforms;android-36`, in `$ANDROID_HOME` or `~/Library/Android/sdk`. Then run:
+
+```bash
+android/build.sh
+```
+
+That writes `android/build/world-time.apk`. To install it, copy it to the phone and open it there. Android asks once to allow installs from whichever app opens it, such as your file manager or browser.
+
+The first build makes a signing key in `android/signing/`, which git ignores. Keep a copy of that folder: an update to an installed app must be signed with the same key, or Android refuses it.
+
 ## Running it locally
 
 The scripts are ES modules, and browsers won't load those from a `file://` page, so serve the folder over HTTP:
@@ -71,6 +85,7 @@ js/
   timezone.js     time zone maths, using the browser's built-in time zone data
   data.js         reference tables: places, aliases, zone abbreviations
 docs/             screenshots for this README (laptop and phone, light and dark)
+android/          the Android app: build.sh packs the page into an APK, with the fonts in fonts/
 ```
 
 To add a place or an alias, edit `DATA` in `js/data.js`; the format is in the comment above it.

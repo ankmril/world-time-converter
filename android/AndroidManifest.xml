@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No internet permission: the page, its scripts and its fonts are all inside the APK. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="io.github.ankmril.worldtime">
+  <application android:label="World Time" android:icon="@mipmap/ic_launcher" android:theme="@style/App"
+      android:allowBackup="true" android:enableOnBackInvokedCallback="true">
+    <!-- rotation and resizing don't restart the page; a change of system theme does, so the page follows it -->
+    <activity android:name=".Main" android:exported="true" android:windowSoftInputMode="adjustResize"
+        android:configChanges="orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation">
+      <intent-filter>
+        <action android:name="android.intent.action.MAIN"/>
+        <category android:name="android.intent.category.LAUNCHER"/>
+      </intent-filter>
+    </activity>
+  </application>
+</manifest>

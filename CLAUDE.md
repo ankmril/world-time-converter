@@ -1,6 +1,6 @@
 # World Time Converter
 
-A one-page world time converter: type a time and place ("4am ist", "noon tokyo tomorrow", "9pm london to pst") and a line chart shows that moment in each city on the list. Plain HTML, CSS and native ES modules: no build step, no dependencies, no package.json. Keep it that way.
+A one-page world time converter: type a time and place ("4am ist", "noon tokyo tomorrow", "9pm london to pst") and a line chart shows that moment in each city on the list. Plain HTML, CSS and native ES modules: no build step, no dependencies, no package.json. Keep it that way. The Android app in `android/` is a wrapper with its own build script and no Gradle; the website itself still has no build step.
 
 ## Running it
 
@@ -33,6 +33,17 @@ js/
                  short side under 600px) get cities down the side, earliest at the bottom so the line still climbs to the top right, everything else cities across, scrolling
                  sideways if they don't fit. It never depends on the window, so it never flips
   app.js         entry point: holds the state, writes the readout, wires up the controls (including the theme toggle), saves to localStorage
+android/         the Android app: a full-screen WebView showing the site, for Android 8+, no internet permission
+  build.sh       builds android/build/world-time.apk with the SDK tools directly (aapt2, javac, d8, apksigner). It copies
+                 index.html, css/ and js/ into the APK, and in the app's copy of index.html swaps the Google Fonts link for
+                 the bundled fonts/fonts.css and adds bars.js; if that head changes, update its sed lines
+  src/.../Main.java  the one activity: serves the bundled files from https://appassets.androidplatform.net/, keeps the page
+                 clear of the system bars and keyboard, and colours the bars to match the page
+  bars.js        app-only script: reports the page background colour to the app whenever the theme changes
+  fonts/         IBM Plex Mono (400, 500, 600) and VT323, Latin and Latin Extended subsets, with their OFL licences;
+                 if styles.css starts using another weight, add it here
+  res/           launcher icon (the chart in miniature) and the theme that colours the window while the page loads
+  build/, signing/  build output and the signing key; both are gitignored, and the key must be kept to sign updates
 ```
 
 Imports run one way, with no cycles: `data.js` ← `timezone.js` ← `parser.js` ← `chart.js` ← `app.js` (app.js also imports the first three directly). Each module lists its exports in an `export {…}` line at the bottom.
@@ -49,4 +60,4 @@ Imports run one way, with no cycles: `data.js` ← `timezone.js` ← `parser.js`
 
 - The code is written in a compact style (short names, one-line functions, few spaces). Match it.
 - To add a place or alias, edit `DATA` in `js/data.js`; the format is in the comment above it.
-- There are no tests or linter. Check changes in a browser, served over HTTP, with the console open.
+- There are no tests or linter. Check changes in a browser, served over HTTP, with the console open. For the Android app, rebuild with `android/build.sh`, install with `adb install -r android/build/world-time.apk` and check it on an emulator or phone.

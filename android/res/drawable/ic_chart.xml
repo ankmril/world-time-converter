@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- the app's chart in miniature: axes, a line climbing to the top right, square markers, one highlighted.
+     Drawn on the 108dp adaptive icon canvas, inside the 66dp circle every launcher shape keeps. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+  <path android:pathData="M33,31V75H77" android:strokeColor="#1c1810" android:strokeWidth="3" android:strokeLineCap="square"/>
+  <path android:pathData="M38,70C41,68.5 44,67 46.5,64.5C49.5,61.5 52,57.5 55,54C58,50.5 60.5,48.5 63.5,46C66.5,43.5 69.5,40 72,36"
+      android:strokeColor="#1d4cb3" android:strokeWidth="3"/>
+  <path android:fillColor="#1d4cb3" android:pathData="M35.5,67.5h5v5h-5zM44,62h5v5h-5zM61,43.5h5v5h-5zM69.5,33.5h5v5h-5z"/>
+  <path android:fillColor="#cf3a17" android:pathData="M51.5,50.5h7v7h-7z"/>
+  <path android:pathData="M49,48h12v12h-12z" android:strokeColor="#cf3a17" android:strokeWidth="1.5"/>
+</vector>

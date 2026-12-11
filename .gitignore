@@ -5,3 +5,7 @@ Thumbs.db
 .claude/launch.json
 .claude/worktrees/
 .claude/settings.local.json
+
+# Android app: build output, and the signing key (secret; back it up elsewhere)
+android/build/
+android/signing/
